@@ -1,36 +1,17 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GenAI DAL Proposal
 
-## Getting Started
+This repository is designed to illustrate why using a dedicated data access layer is better than using API routes for **GET** requests, whether they're called from the client or the server side.
 
-First, run the development server:
+## Issues with API Routes
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+There is nothing wrong with API routes, they are the foundation of all client-server communication. However, NextJS makes it really easy to call these endpoints with some added benefits.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Here are some benefits:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Avoiding extra "layers": Building an API layer introduces an extra problem, which is now we have three layers: The client, the server and the API layer. The idea of data being transferred from the API to the server and then to the client, which is unnecessary.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+2. Latency: By invoking an endpoint on the server side that hits an API endpoint, this architecture makes it so that another serverless instance is invoked to handle the API endpoint alone. That would mean we're spinning up two separate instances to deal with one single data point, and if a page requires three sources of data, that would require 4 or even 6 instances depending on how we architect it.
 
-## Learn More
+3. Security: Creating endpoints would require us to handle security on those endpoints. With a data access layer that's dedicated to handling get requests alone, we don't need to do this. This is because all data access layer files will import 'server-only' that makes it so that the function can only be imported from the server, stopping any possibilities of the client invoking the function.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+4. End-to-End Type Safety: By creating functions [and using the Supabase type system](https://supabase.com/docs/guides/api/rest/generating-types), we avoid the problem of types. We could implement a shared typing system if we continue with using API endpoints, but that issues even more hassle with checking the returned JSON type on the endpoint and then casting on the fetch level. In the example shown, the functions are fully type safe due to the nature of a data access layer, preventing any type issues.
