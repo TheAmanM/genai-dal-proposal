@@ -1,4 +1,6 @@
+import { getSomeData } from "@/data-access/data-type-3";
 import Image from "next/image";
+import { Suspense } from "react";
 
 export default function Home() {
   return (
@@ -13,16 +15,9 @@ export default function Home() {
           priority
         />
         <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
+          <Suspense fallback={<li>Loading data...</li>}>
+            {renderData()}
+          </Suspense>
         </ol>
 
         <div className="flex gap-4 items-center flex-col sm:flex-row">
@@ -100,4 +95,10 @@ export default function Home() {
       </footer>
     </div>
   );
+}
+
+async function renderData() {
+  const data = await getSomeData();
+
+  return <pre>{JSON.stringify(data, null, 2)}</pre>;
 }
